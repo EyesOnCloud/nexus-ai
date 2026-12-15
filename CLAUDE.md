@@ -1,0 +1,2 @@
+# NexusAI project instructions
+Windows, VS Code, PowerShell and Python 3.12. Use Claude Pro for development. No API key required except explicitly designated live architecture labs. Never commit secrets. Keep business logic separate from AI. Use synthetic data only. Run tests, inspect changes and do not push without approval. The local application is a teaching sandbox, not production software. Do not perform real transactions. Preserve independent lab checkpoints.
