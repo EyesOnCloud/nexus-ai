@@ -41,3 +41,20 @@ def ticket(customer_id: int=Form(...), subject: str=Form(...)):
         c.execute('INSERT INTO tickets(customer_id,subject,status) VALUES(?,?,?)',(customer_id,subject,'open'))
         c.execute('INSERT INTO audit(action,detail) VALUES(?,?)',('ticket_created',subject))
     return RedirectResponse('/module/tickets',303)
+
+from app.ai import resolve
+
+@app.get('/workspace')
+def workspace(request: Request):
+    return templates.TemplateResponse(request=request,name='workspace.html',context={'modules':TABLES,'result':None})
+
+@app.post('/workspace')
+def run_workspace(request: Request,customer_id:int=Form(...),order_id:int=Form(...),question:str=Form(...),mode:str=Form('mock')):
+    if len(question)>2000: raise HTTPException(422,'Question too long')
+    try:
+        result=resolve(customer_id,order_id,question,mode)
+    except ValueError as e:
+        raise HTTPException(400,str(e))
+    except Exception:
+        raise HTTPException(502,'Model service unavailable; no action performed')
+    return templates.TemplateResponse(request=request,name='workspace.html',context={'modules':TABLES,'result':result})
